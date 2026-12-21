@@ -7,8 +7,20 @@ class Program
     // Пример: "Akhmetova Aigerim Bolatkyzy" → "akhmetova.a", "Shcherbakov Fyodor Pavlovich" → "shcherbako.f"
     static string Login(string latinName)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string[] words = latinName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        // Из фамилии оставляем только латинские буквы, маленькими
+        string surname = "";
+        foreach (char c in words[0].ToLower())
+        {
+            if (c >= 'a' && c <= 'z')
+                surname += c;
+        }
+        if (surname.Length > 10)
+            surname = surname.Substring(0, 10);
+
+        // Точка и первая буква имени
+        return surname + "." + char.ToLower(words[1][0]);
     }
 
     // 2) Логины для всей группы, в том же порядке, что и names.
@@ -17,8 +29,23 @@ class Program
     // Пример: "Kim Anna", "Kim Aleksei", "Li Yan", "Kim Arina" → "kim.a", "kim.a2", "li.y", "kim.a3"
     static string[] UniqueLogins(string[] names)
     {
-        // TODO: напишите решение здесь
-        return new string[0];
+        string[] baseLogins = new string[names.Length]; // логины без номеров
+        string[] result = new string[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            baseLogins[i] = Login(names[i]);
+
+            // Считаем, сколько раз такой же логин был выше по списку
+            int count = 1;
+            for (int j = 0; j < i; j++)
+            {
+                if (baseLogins[j] == baseLogins[i])
+                    count++;
+            }
+
+            result[i] = count == 1 ? baseLogins[i] : baseLogins[i] + count;
+        }
+        return result;
     }
 
     // 3) Проверка пароля. Верните причину по ПЕРВОМУ нарушенному правилу, в таком порядке:
@@ -33,8 +60,31 @@ class Program
     // Пример: CheckPassword("kim.a", "Kim12345a") → "содержит логин"
     static string CheckPassword(string login, string password)
     {
-        // TODO: напишите решение здесь
-        return "";
+        if (password.Length < 8)
+            return "короче 8 символов";
+        if (password.Contains(' '))
+            return "есть пробел";
+
+        bool hasDigit = false, hasUpper = false, hasLower = false;
+        foreach (char c in password)
+        {
+            if (c >= '0' && c <= '9') hasDigit = true;
+            if (c >= 'A' && c <= 'Z') hasUpper = true; // только латинские A–Z
+            if (c >= 'a' && c <= 'z') hasLower = true;
+        }
+        if (!hasDigit)
+            return "нет цифры";
+        if (!hasUpper)
+            return "нет заглавной буквы";
+        if (!hasLower)
+            return "нет строчной буквы";
+
+        // Часть логина до точки, сравниваем маленькими буквами
+        string loginPart = login.Split('.')[0];
+        if (password.ToLower().Contains(loginPart))
+            return "содержит логин";
+
+        return "надёжный";
     }
 
     static void Main(string[] args)
